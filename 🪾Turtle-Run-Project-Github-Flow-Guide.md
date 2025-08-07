@@ -1,3 +1,8 @@
+---
+created: 2025-08-08T00:56
+updated: 2025-08-08T01:30
+---
+
 # GitHub Flow 및 Branch 관리 가이드
 
 TurtleRun 프로젝트는 기본적으로 [GitHub Flow](https://docs.github.com/ko/get-started/quickstart/github-flow)를 따르며, 아래와 같은 추가 규칙을 적용합니다.
@@ -46,34 +51,56 @@ GitHub Flow는 다음과 같은 간단한 원칙을 따르는 브랜치 기반 �
 ```mermaid
 gitGraph
    commit id: "main"
-   branch feat/100-base
-   checkout feat/100-base
-   commit id: "base 작업"
-   branch feat/101-dependent
-   checkout feat/101-dependent
-   commit id: "의존 작업"
-   checkout feat/100-base
+   branch feat/some-screen
+   checkout feat/some-screen
+   commit id: "screen 작업 1"
+   commit id: "screen 작업 2"
+   commit id: "screen 작업 3"
+   branch feat/some-other-screen
+   checkout feat/some-other-screen
+   commit id: "다른 screen 작업 1"
+   commit id: "다른 screen 작업 2"
+   checkout feat/some-screen
    checkout main
-   merge feat/100-base
-   checkout feat/101-dependent
-   commit id: "(여기서 feat/101-dependent 브랜치를 main 기준으로 rebase)"
+   merge feat/some-screen
+   checkout feat/some-other-screen
+   commit id: "(feat/some-screen 브랜치가 merge되면 main으로 rebase)"
 ```
 
-> ⚠️ gitGraph에서는 rebase를 직접적으로 표현할 수 없습니다. 위 다이어그램에서 마지막 커밋 이후, 실제로는 feat/101-dependent 브랜치를 main 기준으로 rebase하여 linear하게 만듭니다.
+#### 예시 2 (feat/some-screen이 merge되고 rebase한 직후)
+
+```mermaid
+gitGraph
+   commit id: "main"
+   commit id: "feat: add some screen"
+   branch feat/some-other-screen
+   checkout feat/some-other-screen
+   commit id: "다른 screen 작업 1"
+   commit id: "다른 screen 작업 2"
+```
+
+#### 예시 3 (feat/some-other-screen까지 merge된 직후)
+
+```mermaid
+gitGraph
+   commit id: "main"
+   commit id: "feat: add some screen"
+   commit id: "feat: add some other screen"
+```
 
 #### git 명령어 예시
 
 ```bash
 # base 브랜치에서 작업
-git checkout -b feat/100-base
+git checkout -b feat/some-screen
 # ...작업 후 PR & merge...
 
-# 의존 브랜치 생성
-git checkout -b feat/101-dependent feat/100-base
+# 의존 브랜치 생성 (feat/some-screen에서 새로운 브랜치 생성)
+git checkout -b feat/some-other-screen
 # ...작업...
 
-# base 브랜치가 main에 merge된 후
-git checkout feat/101-dependent
+# feat/some-screen 브랜치가 main에 Squash merge된 후
+git checkout feat/some-other-screen
 git fetch origin
 git rebase origin/main
 ```
@@ -92,7 +119,9 @@ git rebase origin/main
 - sub branch를 main에 merge할 때는 **fast-forward merge**를 사용하여, feature PR의 squash 커밋들이 main에 그대로 남도록 합니다.
 - 만약 sub branch에 squash commit 이외의 커밋(즉, sub branch에만 존재하는 커밋)이 하나라도 있다면, sub branch 전체를 **squash merge**해서 main에 merge합니다. (이 경우, sub branch의 커밋 히스토리는 main에 남지 않습니다)
 
-#### Sub branch 관리 예시 (gitGraph)
+#### Sub branch 관리 예시
+
+##### 1단계: sub branch 생성 및 첫 번째 feature PR 작업
 
 ```mermaid
 gitGraph
@@ -101,30 +130,46 @@ gitGraph
    checkout sub/feature-x
    branch feat/123-part1
    checkout feat/123-part1
-   commit id: "part1 squash PR"
+   commit id: "part1 작업 1"
+   commit id: "part1 작업 2"
+```
+
+##### 2단계: 첫 번째 feature PR을 sub branch에 squash merge
+
+```mermaid
+gitGraph
+   commit id: "main"
+   branch sub/feature-x
    checkout sub/feature-x
-   merge feat/123-part1
+   commit id: "feat: part1 squash PR"
+```
+
+##### 3단계: 두 번째 feature PR 작업 및 sub branch에 squash merge
+
+```mermaid
+gitGraph
+   commit id: "main"
+   branch sub/feature-x
+   checkout sub/feature-x
+   commit id: "feat: part1 squash PR"
    branch feat/124-part2
    checkout feat/124-part2
-   commit id: "part2 squash PR"
+   commit id: "part2 작업 1"
+   commit id: "part2 작업 2"
    checkout sub/feature-x
    merge feat/124-part2
-   checkout main
-   merge sub/feature-x
 ```
 
-> ⚠️ sub branch에 직접 커밋(예: hotfix, rebase, manual commit 등)이 없는 경우에만 fast-forward merge가 가능하며, 이때 main에는 feature PR의 squash 커밋들이 그대로 보존됩니다.
-> sub branch에 직접 커밋이 있다면, 아래처럼 전체를 squash merge해야 합니다.
+##### 4단계: sub branch를 main에 fast-forward merge (최종 결과)
 
-#### sub branch 전체를 squash merge 하는 예시
-
-```bash
-# sub branch에 squash commit 이외의 커밋이 있을 때
-# (sub branch 전체를 squash해서 main에 merge)
-git checkout main
-git merge --squash sub/feature-x
-git commit -m "sub/feature-x 전체 squash merge"
+```mermaid
+gitGraph
+   commit id: "main"
+   commit id: "feat: part1 squash PR"
+   commit id: "feat: part2 squash PR"
 ```
+
+> ⚠️ sub branch에 squash commit 이외의 직접 커밋이 없는 경우에만 fast-forward merge를 허용합니다. 이때 main에는 feature PR의 squash 커밋들이 그대로 보존됩니다.
 
 ---
 
