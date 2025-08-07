@@ -1,7 +1,3 @@
----
-created: 2025-08-08T00:56
-updated: 2025-08-08T01:30
----
 
 # GitHub Flow 및 Branch 관리 가이드
 
