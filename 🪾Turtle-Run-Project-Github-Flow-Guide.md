@@ -3,7 +3,6 @@
 
 TurtleRun 프로젝트는 기본적으로 [GitHub Flow](https://docs.github.com/ko/get-started/quickstart/github-flow)를 따르며, 아래와 같은 추가 규칙을 적용합니다.
 
----
 
 ## 1. GitHub Flow란?
 
@@ -15,7 +14,6 @@ GitHub Flow는 다음과 같은 간단한 원칙을 따르는 브랜치 기반 �
 4. 리뷰 및 테스트가 끝나면 `main` 브랜치에 merge합니다.
 5. 배포가 필요하면 `main` 브랜치에서 배포합니다.
 
----
 
 ## 2. TurtleRun 프로젝트의 브랜치 관리 규칙
 
@@ -31,7 +29,6 @@ GitHub Flow는 다음과 같은 간단한 원칙을 따르는 브랜치 기반 �
 - PR 제목은 작업 내용을 가장 잘 나타내는 commit convention에 맞는 메시지로 작성합니다.
 - PR은 **squash merge**로 관리하여, main에는 하나의 커밋만 남도록 합니다.
 
----
 
 ## 3. 브랜치 의존성 관리 (Linear Workflow) ⭐️
 
@@ -101,7 +98,6 @@ git fetch origin
 git rebase origin/main
 ```
 
----
 
 ## 4. (선택) Sub branch 전략
 
@@ -167,7 +163,6 @@ gitGraph
 
 > ⚠️ sub branch에 squash commit 이외의 직접 커밋이 없는 경우에만 fast-forward merge를 허용합니다. 이때 main에는 feature PR의 squash 커밋들이 그대로 보존됩니다.
 
----
 
 ## 5. 요약
 
