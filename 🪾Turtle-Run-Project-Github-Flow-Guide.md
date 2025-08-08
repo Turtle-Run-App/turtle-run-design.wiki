@@ -101,7 +101,7 @@ git rebase origin/main
 
 ## 4. (선택) Sub branch 전략
 
-대규모 작업이 필요한 경우에만 sub branch 전략을 사용할 수 있습니다.  
+개인의 편의에 따라 sub branch 전략을 사용할 수 있습니다.  
 단, 관리가 복잡하고 병목이 생길 수 있으므로, 가급적 main과 feature branch만 사용하는 것을 권장합니다.
 
 ### 4-1. Sub branch 관리 방식
@@ -118,12 +118,12 @@ git rebase origin/main
 ```mermaid
 gitGraph
    commit id: "main"
-   branch sub/feature-x
-   checkout sub/feature-x
-   branch feat/123-part1
-   checkout feat/123-part1
-   commit id: "part1 작업 1"
-   commit id: "part1 작업 2"
+   branch feature/big-module
+   checkout feature/big-module
+   branch feature/module-1
+   checkout feature/module-1
+   commit id: "feat: add module 1"
+   commit id: "refactor: refactor something"
 ```
 
 ##### 2단계: 첫 번째 feature PR을 sub branch에 squash merge
@@ -131,9 +131,9 @@ gitGraph
 ```mermaid
 gitGraph
    commit id: "main"
-   branch sub/feature-x
-   checkout sub/feature-x
-   commit id: "feat: part1 squash PR"
+   branch feature/big-module
+   checkout feature/big-module
+   commit id: "feat: add module 1"
 ```
 
 ##### 3단계: 두 번째 feature PR 작업 및 sub branch에 squash merge
@@ -141,15 +141,16 @@ gitGraph
 ```mermaid
 gitGraph
    commit id: "main"
-   branch sub/feature-x
-   checkout sub/feature-x
-   commit id: "feat: part1 squash PR"
-   branch feat/124-part2
-   checkout feat/124-part2
-   commit id: "part2 작업 1"
-   commit id: "part2 작업 2"
-   checkout sub/feature-x
-   merge feat/124-part2
+   branch feature/big-module
+   checkout feature/big-module
+   commit id: "feat: add module 1"
+   branch feature/module-2
+   checkout feature/module-2
+   commit id: "feat: add module 2"
+   commit id: "fix: fix some bug"
+   commit id: "chore: remove comments"
+   checkout feature/big-module
+   merge feature/module-2
 ```
 
 ##### 4단계: sub branch를 main에 fast-forward merge (최종 결과)
@@ -157,8 +158,8 @@ gitGraph
 ```mermaid
 gitGraph
    commit id: "main"
-   commit id: "feat: part1 squash PR"
-   commit id: "feat: part2 squash PR"
+   commit id: "feat: add module 1"
+   commit id: "feat: add module 2"
 ```
 
 > ⚠️ sub branch에 squash commit 이외의 직접 커밋이 없는 경우에만 fast-forward merge를 허용합니다. 이때 main에는 feature PR의 squash 커밋들이 그대로 보존됩니다.
